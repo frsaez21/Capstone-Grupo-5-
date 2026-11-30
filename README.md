@@ -4,7 +4,7 @@ Repositorio académico de **LBWUS — Learn Better With Us**, desarrollado como 
 
 El código de la aplicación se mantiene en **[Haekz/Capstone](https://github.com/Haekz/Capstone)**. Las instrucciones de instalación y ejecución de este README corresponden a ese repositorio.
 
-**Actualización documental:** 16 de noviembre de 2026. Descripción técnica contrastada con `main` de la aplicación en el commit [`a96b0f2f30e9`](https://github.com/Haekz/Capstone/commit/a96b0f2f30e9cb10a0ebbde66b01ef52747ca0ec).
+**Actualización documental:** 29 de noviembre de 2026. Configuración de la videoteca contrastada con [el código de la aplicación en `2b29d6a59b88`](https://github.com/Haekz/Capstone/commit/2b29d6a59b880fc2dc2522063bb7676b3e55a2ac).
 
 # LBWUS — Learn Better With Us
 
@@ -24,7 +24,7 @@ El proyecto utiliza **Git y GitHub para el control de versiones**, diferenciando
 | --- | --- |
 | [Fase 1](Fase%201/) | Definición del proyecto, alcance, planificación y evidencias iniciales del equipo. |
 | [Fase 2](Fase%202/) | Entregables de desarrollo, seguimiento, documentación técnica, pruebas y retrospectivas incorporadas. |
-| [Fase 3](Fase%203/) | Carpeta destinada a los entregables de cierre y las evidencias finales de Capstone. |
+| [Fase 3](Fase%203%20/) | Carpeta destinada a los entregables de cierre y las evidencias finales de Capstone. |
 
 ## Funcionalidades
 
@@ -38,7 +38,7 @@ La versión de código revisada incorpora los siguientes módulos y flujos:
 - **Mensajería y notificaciones:** conversaciones entre participantes autorizados, avisos en la plataforma y correos asociados a los flujos del sistema.
 - **Reseñas verificadas:** calificaciones vinculadas a clases realizadas y herramientas para reportar y moderar reseñas.
 - **Apoderados y menores:** revisión de identidad y vínculos, compras y gestión de clases por el apoderado, con permisos diferenciados.
-- **Videoteca:** carga de videos de apoyo por el profesor, almacenamiento mediante MongoDB/GridFS y entrega vinculada a paquetes.
+- **Videoteca:** el profesor carga videos MP4 de apoyo y los comparte mediante paquetes. Django comprueba los permisos del estudiante antes de darle acceso a la reproducción.
 - **Soporte:** tickets, respuestas, asignación, escalamiento y revisión de solicitudes y reportes.
 - **Administración y finanzas:** gestión de usuarios y asignaturas, métricas, revisión de retiros y registro de su resolución.
 - **Privacidad y operación:** solicitudes de eliminación de cuenta y tareas diarias de mantenimiento.
@@ -76,33 +76,32 @@ La propuesta de valor se concreta en los módulos descritos en este README. Los 
 
 | Componente | Tecnología | Uso en LBWUS |
 | --- | --- | --- |
-| Lenguaje principal | Python 3.13 | Versión utilizada en el flujo de integración continua. |
+| Lenguaje principal | Python 3.14 | Versión utilizada en el flujo de integración continua. |
 | Framework web | Django 5.2.18 | Vistas, plantillas, autenticación, modelos y reglas de negocio. |
 | Frontend | HTML, CSS y JavaScript | Interfaz web responsiva y templates de Django. |
 | Base de datos principal | PostgreSQL | Datos relacionales y transaccionales; PostgreSQL 16 en CI. |
-| Archivos de video | MongoDB Atlas y GridFS mediante PyMongo | Contenido binario y metadatos de los videos de apoyo. |
-| Pruebas | Runner de Django, pytest y mongomock | Pruebas automatizadas, herramientas de QA y simulación de MongoDB. |
+| Archivos de video | Cloudflare R2 y boto3 | Bucket privado para los MP4. PostgreSQL guarda la ficha de cada video y sus entregas. |
+| Pruebas | Runner de Django y pytest | Pruebas automatizadas con PostgreSQL y un cliente R2 simulado para la videoteca. |
 | Integración continua | GitHub Actions | Comprobación de Django y ejecución de la suite en cambios y pull requests. |
 | Servidor WSGI | Gunicorn 26.2.0 | Ejecución de Django en el despliegue. |
 | Archivos estáticos | WhiteNoise 6.12.0 | Entrega de archivos estáticos. |
-| Infraestructura | Railway | Despliegue de la aplicación y servicios asociados. |
 | Repositorio y control de versiones | Git y GitHub | Historial, colaboración y trazabilidad del código y la documentación. |
 | Gestión del trabajo | Jira | Product Backlog, Sprints y seguimiento de los avances. |
 | Pagos | Transbank Webpay Plus | Flujo de integración y configuración diferenciada para producción. |
 
 Las versiones de las dependencias de producción se fijan en [requirements.txt](https://github.com/Haekz/Capstone/blob/main/requirements.txt). Las herramientas de desarrollo y QA se encuentran en [requirements-dev.txt](https://github.com/Haekz/Capstone/blob/main/requirements-dev.txt). La versión de Python de CI se define en [tests.yml](https://github.com/Haekz/Capstone/blob/main/.github/workflows/tests.yml).
 
-**Entorno local:** se utiliza un entorno virtual de Python y una base PostgreSQL. El código revisado no incluye archivos propios `Dockerfile` ni `docker-compose`; su instalación local no requiere Docker. GitHub Actions utiliza un servicio PostgreSQL 16 para las pruebas.
+**Entorno local:** se utiliza un entorno virtual de Python y una base PostgreSQL. Los archivos Docker de este repositorio se incluyen como evidencia académica de la Fase 2. El equipo ejecuta LBWUS sin Docker.
 
-### Criterio de ejecución y ausencia de contenedores Docker
+### Ejecución de la aplicación
 
 La arquitectura de LBWUS adopta un modelo de ejecución directa que no requiere la utilización de Docker ni en desarrollo ni en producción:
 
-1. **Gestión de infraestructura en Railway:** el despliegue productivo utiliza el soporte nativo de la plataforma para entornos Python, instalando las dependencias declaradas en `requirements.txt` y ejecutando Gunicorn sin requerir manifiestos `Dockerfile` ni `docker-compose` propios [2, 4].
+1. **Servicio web:** se instalan las dependencias de `requirements.txt` y se inicia Django con Gunicorn según el [Procfile de la aplicación](https://github.com/Haekz/Capstone/blob/main/Procfile).
 
 2. **Entrega de estáticos integrada:** el uso de WhiteNoise como middleware de Django permite resolver el almacenamiento y entrega de archivos estáticos con compresión directamente desde el servidor web de la aplicación, suprimiendo la necesidad de empaquetar un contenedor proxy inverso auxiliar.
 
-3. **Persistencia como servicio administrado:** tanto PostgreSQL (datos relacionales y transaccionales) como MongoDB Atlas (videoteca y GridFS) se consumen de forma desacoplada como servicios en la nube a través de variables de entorno, evitando alojar y gestionar motores de datos dentro de contenedores en el servidor de aplicación.
+3. **Persistencia:** Django se conecta a PostgreSQL para leer y escribir datos del negocio y utiliza la API compatible con S3 de Cloudflare R2 para almacenar los archivos de video.
 
 4. **Simplicidad en desarrollo local y CI:** el entorno local opera mediante un entorno virtual convencional `.venv`, y el flujo de integración continua en GitHub Actions ejecuta las comprobaciones y pruebas automatizadas sobre servicios directos de PostgreSQL 16, garantizando un ciclo de ejecución rápido y libre de capas de abstracción innecesarias.
 
@@ -114,12 +113,12 @@ LBWUS utiliza una arquitectura web basada en Django y el patrón **Modelo–Vist
 
 El almacenamiento distingue dos responsabilidades:
 
-- **PostgreSQL:** cuentas y perfiles, apoderados y vínculos, clases y sesiones, disponibilidad, paquetes, pagos, inscripciones, retiros, mensajes, notificaciones, reseñas y soporte.
-- **MongoDB Atlas con GridFS:** archivos de video y metadatos de autor, asignatura, título y duración. La videoteca utiliza el bucket `videos`, con las colecciones `videos.files` y `videos.chunks`.
+- **PostgreSQL:** cuentas y perfiles, apoderados y vínculos, clases y sesiones, disponibilidad, paquetes, pagos, inscripciones, retiros, mensajes, notificaciones, reseñas y soporte, además de las fichas y entregas de videos.
+- **Cloudflare R2:** conserva el MP4 en un bucket privado. Tras comprobar el acceso del usuario, Django genera un enlace firmado válido por dos horas. El reproductor obtiene el archivo directamente de R2.
 
 Los mensajes, las notificaciones y las reseñas cuentan con modelos Django en la base relacional.
 
-El repositorio [Haekz/Capstone](https://github.com/Haekz/Capstone) contiene la aplicación y su flujo de CI. Railway ejecuta el despliegue; este repositorio conserva los entregables académicos y su historial.
+El repositorio [Haekz/Capstone](https://github.com/Haekz/Capstone) contiene la aplicación y su flujo de CI. Este repositorio académico conserva los entregables y su historial.
 
 ### Diagrama de arquitectura
 
@@ -130,25 +129,26 @@ flowchart TB
     DJ["Django vistas y servicios"]
     ORM["Django ORM"]
     PG["PostgreSQL datos de negocio"]
-    VF["Videoteca PyMongo y GridFS"]
-    MDB["MongoDB Atlas videos"]
+    VF["Videoteca de Django"]
+    R2["Cloudflare R2 · archivos MP4"]
     WP["Transbank Webpay Plus"]
     GH["GitHub código Haekz/Capstone"]
-    RW["Railway despliegue"]
+    WEB["Servicio web"]
 
     U --> FE
     FE --> DJ
     DJ --> ORM
     ORM --> PG
     DJ --> VF
-    VF --> MDB
+    VF -->|"Carga de MP4"| R2
+    FE -->|"Reproducción con enlace firmado"| R2
     DJ --> WP
-    PG -. "VideoCompartido.video_id" .-> MDB
-    GH -. "Despliegue" .-> RW
-    RW --> DJ
+    PG -. "Identificador del video" .-> R2
+    GH -. "Despliegue" .-> WEB
+    WEB --> DJ
 ```
 
-**Lectura del diagrama:** las líneas continuas representan la relación entre los componentes de la aplicación. Las líneas discontinuas identifican la referencia lógica del registro relacional al archivo de GridFS y la relación de despliegue. El diagrama resume la arquitectura implementada; la configuración efectiva de cada servicio se verifica en su entorno.
+**Lectura del diagrama:** la ficha y la entrega se consultan en PostgreSQL. Django comprueba quién puede ver el video y firma el enlace que utiliza el navegador para reproducir el MP4 desde R2.
 
 ### Componentes y responsabilidades
 
@@ -157,9 +157,9 @@ flowchart TB
 | Interfaz web | Presentar formularios, paneles y acciones según el tipo de usuario. |
 | Django | Procesar solicitudes, aplicar reglas del servicio y gestionar autenticación y permisos. |
 | ORM y PostgreSQL | Persistir las entidades de negocio, sus relaciones y las restricciones de integridad. |
-| Videoteca y GridFS | Validar, almacenar y recuperar videos de apoyo y sus metadatos. |
+| Videoteca y Cloudflare R2 | Validar la carga, guardar el MP4 y generar enlaces temporales para usuarios autorizados. |
 | GitHub Actions | Ejecutar la comprobación de Django y las pruebas con PostgreSQL en un entorno de CI. |
-| Railway | Ejecutar la aplicación; los procesos diarios requieren configurar su servicio programado. |
+| Servicio web y programador de tareas | Ejecutar Django y programar el mantenimiento periódico. |
 | Git y GitHub | Controlar las versiones del código y los entregables documentales en sus repositorios respectivos. |
 | Webpay Plus | Gestionar el flujo de pago y su confirmación mediante la integración con Transbank. |
 
@@ -173,13 +173,13 @@ El modelo relacional se mantiene mediante migraciones de Django. Sus entidades i
 | Oferta y agenda | `Clase`, `SesionClase`, `HorarioSemanal` y `BloqueAgenda`. |
 | Contratación y reservas | `PaqueteClases`, `Suscripcion` e `Inscripcion`. |
 | Interacciones y soporte | `Conversacion`, `Mensaje`, `Notificacion`, `Resena` y `Ticket`. |
-| Videos y pagos relacionados | `VideoCompartido`, `CompraVideosExtra`, `DevolucionVideos` y `ReembolsoTransbank`. |
+| Videos y pagos relacionados | `Video`, `VideoCompartido`, `CompraVideosExtra`, `DevolucionVideos` y `ReembolsoTransbank`. |
 
 Las reservas relacionan al alumno con una sesión y con el paquete utilizado. Los modelos de pago registran la orden, el monto, el estado y, cuando corresponde, la autorización y la fecha de confirmación.
 
 La integridad combina restricciones del modelo y servicios transaccionales: unicidad de las inscripciones activas, validaciones de fechas, cupos y precios, y uso de `transaction.atomic` y `select_for_update` en reservas y reprogramaciones.
 
-`VideoCompartido.video_id` conserva como texto el identificador del archivo en GridFS. Las referencias entre PostgreSQL y MongoDB se validan desde la aplicación; no constituyen claves foráneas entre motores ni una transacción distribuida.
+La ficha `Video` guarda profesor, asignatura, título y duración en PostgreSQL. `VideoCompartido.video_id` identifica la ficha correspondiente a una entrega. El mismo identificador forma la clave `videos/<id>.mp4` en R2. [Implementación del almacenamiento](https://github.com/Haekz/Capstone/blob/main/user_profesor/almacen_videos.py).
 
 Fuentes del modelo: [usuarios](https://github.com/Haekz/Capstone/blob/main/alumnos/models/usuarios.py), [clases e inscripciones](https://github.com/Haekz/Capstone/blob/main/alumnos/models/clases.py), [paquetes y pagos](https://github.com/Haekz/Capstone/blob/main/alumnos/models/pagos.py), [videos compartidos](https://github.com/Haekz/Capstone/blob/main/alumnos/models/videos.py), [agenda](https://github.com/Haekz/Capstone/blob/main/agenda/models.py) y [videoteca](https://github.com/Haekz/Capstone/blob/main/user_profesor/videoteca.py).
 
@@ -190,9 +190,9 @@ Las reservas con estado, los paquetes y el registro de pagos forman parte del c�
 La operación se verifica separadamente de la implementación:
 
 - **Webpay:** la configuración distingue los ambientes de integración y producción. Los cobros reales requieren habilitar y validar los parámetros productivos.
-- **MongoDB Atlas:** las pruebas ordinarias utilizan mongomock. La conexión y las pruebas contra Atlas real requieren configuración específica y se identifican como integración.
+- **Videoteca:** para verificar la integración real se utiliza un bucket privado de ensayo. Se comprueban la carga del MP4, la reproducción con una cuenta autorizada, la denegación de acceso a otras cuentas y el borrado.
 - **Menores y apoderados:** los flujos implementados deben habilitarse conforme a las decisiones y revisiones documentadas por el proyecto.
-- **Procesos diarios:** el comando `python manage.py tareas_diarias` reúne ocho tareas, comenzando por la generación de bloques de agenda. Su ejecución automática requiere configurar y verificar el Cron de Railway.
+- **Procesos diarios:** el comando `python manage.py tareas_diarias` reúne diez tareas, desde la generación de bloques de agenda hasta la limpieza de videos inactivos. Su ejecución automática requiere un programador de tareas.
 
 La configuración operativa se documenta en [CONFIGURACION_PRODUCCION.md](https://github.com/Haekz/Capstone/blob/main/docs/CONFIGURACION_PRODUCCION.md); las reglas del servicio, en [POLITICA_PAQUETES.md](https://github.com/Haekz/Capstone/blob/main/docs/POLITICA_PAQUETES.md) y [DECISIONES_SOPORTE_Y_PAGOS.md](https://github.com/Haekz/Capstone/blob/main/docs/DECISIONES_SOPORTE_Y_PAGOS.md).
 
@@ -200,7 +200,7 @@ La configuración operativa se documenta en [CONFIGURACION_PRODUCCION.md](https:
 
 ### Prerrequisitos
 
-- Python 3.13, `pip` y Git.
+- Python 3.14, `pip` y Git.
 - PostgreSQL en un entorno de desarrollo.
 - Variables de entorno y configuración de los servicios que se utilizarán.
 
@@ -234,7 +234,7 @@ source .venv/bin/activate
 pip install -r requirements-dev.txt
 ```
 
-4. Configurar `DATABASE_URL` con una base PostgreSQL local y las variables necesarias para el entorno, siguiendo la [documentación de configuración](https://github.com/Haekz/Capstone/blob/main/docs/CONFIGURACION_PRODUCCION.md). Para utilizar los videos se requiere configurar MongoDB; las claves y credenciales se mantienen fuera del repositorio.
+4. Configurar `DATABASE_URL` con una base PostgreSQL local. Para habilitar la videoteca, definir en el entorno `R2_ACCOUNT_ID` (cuenta), `R2_BUCKET` (bucket privado), `R2_ACCESS_KEY_ID` y `R2_SECRET_ACCESS_KEY` (credenciales del bucket). Mantener las credenciales fuera de Git. Si falta alguna de las cuatro variables, los videos quedan deshabilitados y los paquetes de clases siguen disponibles. [Configuración de la aplicación](https://github.com/Haekz/Capstone/blob/main/docs/CONFIGURACION_PRODUCCION.md).
 
 5. Aplicar las migraciones y levantar el servidor de desarrollo:
 
@@ -243,7 +243,7 @@ python manage.py migrate
 python manage.py runserver
 ```
 
-En Railway se instalan las dependencias de producción de `requirements.txt`. El servidor de desarrollo y las herramientas de QA corresponden al entorno local.
+En el entorno de producción se instalan las dependencias de producción de `requirements.txt`. El servidor de desarrollo y las herramientas de QA corresponden al entorno local.
 
 ## Pruebas
 
@@ -252,8 +252,8 @@ La suite puede ejecutarse con el **runner de Django** o con **pytest**, según [
 Antes de ejecutarla:
 
 - Instalar `requirements-dev.txt` y configurar `DATABASE_URL` con PostgreSQL de desarrollo o pruebas. Django crea y elimina su base de pruebas en ese servidor; no se utiliza la conexión productiva.
-- Mantener la suite ordinaria sin una URI real de Atlas y sin la puerta `SITIO_CLAVE`, según las instrucciones de pruebas.
-- Utilizar mongomock para los casos ordinarios de MongoDB. Las pruebas de integración con Atlas se habilitan de forma explícita y separada.
+- Desactivar la puerta `SITIO_CLAVE` en el entorno de pruebas.
+- Las pruebas de videoteca usan un [cliente R2 simulado](https://github.com/Haekz/Capstone/blob/main/tests/videos_base.py) para la carga, firma de enlaces y eliminación de archivos. La suite ordinaria puede ejecutarse sin credenciales reales de R2.
 
 Comandos desde la raíz de la aplicación:
 
@@ -268,9 +268,9 @@ Como alternativa de ejecución local:
 pytest
 ```
 
-El flujo de [GitHub Actions](https://github.com/Haekz/Capstone/blob/main/.github/workflows/tests.yml) se activa en `push` y `pull_request`, utiliza Python 3.13 y un servicio PostgreSQL 16, instala `requirements-dev.txt` y ejecuta la comprobación de Django y `python manage.py test --noinput`.
+El flujo de [GitHub Actions](https://github.com/Haekz/Capstone/blob/main/.github/workflows/tests.yml) se activa en `push` y `pull_request`, utiliza Python 3.14 y un servicio PostgreSQL 16, instala `requirements-dev.txt` y ejecuta la comprobación de Django y `python manage.py test --noinput`.
 
-Las pruebas automatizadas se complementan con los casos manuales de QA y las evidencias del proyecto. Sus resultados deben identificarse con la versión y el entorno en que se obtuvieron.
+Las pruebas automatizadas se complementan con los casos del [Plan de Pruebas de Fase 2](Fase%202/Evidencias%20Proyecto/Plan_Pruebas_LBWUS.docx) y las evidencias del proyecto. Sus resultados deben identificarse con la versión y el entorno en que se obtuvieron.
 
 ## Metodología de trabajo
 

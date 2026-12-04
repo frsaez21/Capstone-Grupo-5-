@@ -26,6 +26,12 @@ El proyecto utiliza **Git y GitHub para el control de versiones**, diferenciando
 | [Fase 2](Fase%202/) | Entregables de desarrollo, seguimiento, documentación técnica, pruebas y retrospectivas incorporadas. |
 | [Fase 3](Fase%203%20/) | Carpeta destinada a los entregables de cierre y las evidencias finales de Capstone. |
 
+### Proyección financiera
+
+El [flujo de caja](Fase%202/Evidencias%20Proyecto/LBWUS_Flujo_de_Caja.xlsx) proyecta 8.000 tutorías el primer año y 16.000 el segundo. La inversión inicial estimada es de $22.969.033 CLP. Los socios aportan $1.000.000 y el crédito cubre $21.969.033.
+
+La [presentación de Fase 2](Fase%202/Evidencias%20Grupales/LBWUS_Presentacion_Capstone.pptx) resume el flujo en la lámina 14. El VAN al 10 % y la TIR son provisionales mientras se concilian el financiamiento y la publicidad del primer año.
+
 ## Funcionalidades
 
 La versión de código revisada incorpora los siguientes módulos y flujos:
